@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mail Peek</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="icons/icon32.png" alt="" width="18" height="18"> Mail Peek</div>
+    <div class="bar-actions">
+      <button id="refresh" class="icon-btn" title="Refresh" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2.4h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.88a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inbox view -->
+  <main id="inbox-view">
+    <nav id="accounts" class="accounts" aria-label="Accounts"></nav>
+    <section id="hero" class="hero" hidden></section>
+    <div id="status" class="status" hidden></div>
+    <ul id="list" class="list"></ul>
+    <footer class="foot">
+      <span id="updated" class="muted"></span>
+      <button id="open-inbox" class="link-btn">Open inbox ↗</button>
+    </footer>
+  </main>
+
+  <!-- Settings view -->
+  <main id="settings-view" hidden>
+    <div class="settings-head">
+      <button id="back" class="link-btn">← Back</button>
+      <h1>Settings</h1>
+    </div>
+
+    <section class="group">
+      <h2>Google accounts</h2>
+      <p class="muted small">Found automatically from the Google accounts you are signed in to in this browser. Untick one to hide it.</p>
+      <ul id="gmail-list" class="plain"></ul>
+      <button id="add-google" class="btn">+ Sign in to another Google account</button>
+    </section>
+
+    <section class="group">
+      <h2>Other mailboxes</h2>
+      <p class="muted small">Yahoo, Outlook and others don't offer a feed, so these open straight into the quick window.</p>
+      <ul id="mailbox-list" class="plain"></ul>
+      <form id="add-mailbox" class="add-form">
+        <select id="mb-type" aria-label="Mail service"></select>
+        <input id="mb-label" placeholder="Name (e.g. Work Yahoo)" aria-label="Name">
+        <input id="mb-url" type="url" placeholder="https://…" aria-label="Web address" hidden>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+    </section>
+
+    <section class="group">
+      <h2>Fill codes on websites</h2>
+      <label class="radio"><input type="checkbox" id="autofill"> Offer the latest code when I click a verification-code box</label>
+      <label class="radio small muted">Only offer codes from the last
+        <select id="code-minutes" aria-label="Minutes">
+          <option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="30">30</option>
+        </select> minutes</label>
+      <p class="muted small">Shortcut: <b>Alt+Shift+C</b> fills the latest code into whatever box you're typing in.</p>
+    </section>
+
+    <section class="group">
+      <h2>Open mail in</h2>
+      <label class="radio"><input type="radio" name="openIn" value="window"> A compact window (remembers its size and position)</label>
+      <label class="radio"><input type="radio" name="openIn" value="tab"> A new tab</label>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
