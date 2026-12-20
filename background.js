@@ -59,7 +59,23 @@ chrome.windows.onBoundsChanged.addListener(async (win) => {
 
 chrome.windows.onRemoved.addListener(async (id) => {
   const { quickWin } = await chrome.storage.session.get('quickWin');
-  if (id === quickWin) await chrome.storage.session.remove('quickWin');
+  if (id === quickWin) {
+    await chrome.storage.session.remove('quickWin');
+    soonRefresh(); // an account may have just been added in it
+  }
+});
+
+// A Gmail page finishing loading usually means an account was just signed in
+// to or added, so check right away instead of waiting for the next poll.
+// Tab URLs are only visible for mail.google.com (the one host we have).
+let soonTimer = null;
+function soonRefresh() {
+  clearTimeout(soonTimer);
+  soonTimer = setTimeout(() => refresh().catch(() => {}), 1500);
+}
+
+chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+  if (info.status === 'complete' && tab.url?.startsWith('https://mail.google.com/')) soonRefresh();
 });
 
 // ---------------------------------------------------------------------------

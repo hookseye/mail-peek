@@ -81,6 +81,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chip[aria-pressed="true"] .count { color: inherit; }
 .chip.all { padding-left: 10px; }
 .chip .ext { opacity: 0.6; }
+.chip.warn { color: #b06000; border-color: #f9ab00; }
+.plain .problem { align-items: flex-start; }
+.plain .problem .grow { display: flex; flex-direction: column; gap: 2px; }
 
 /* Latest-code card */
 .hero {

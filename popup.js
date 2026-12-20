@@ -27,6 +27,22 @@ function el(tag, props = {}, ...children) {
 
 function colorFor(index) { return COLORS[index % COLORS.length]; }
 
+/** Why an account slot could not be read, in plain words. */
+function problemText(p) {
+  if (p.reason === 'error') return "Couldn't reach Gmail for this account.";
+  if (p.status === 401) return 'Google says this account is signed out. Open it and sign in again.';
+  if (p.status === 403) return 'Google refused to share this mailbox. Open it once to check.';
+  return 'No Gmail inbox, or Google wants you to sign in again. Open it to check.';
+}
+
+function problems() { return cache?.problems || []; }
+
+/** Nothing readable and slot 0 just says "signed out": truly not signed in. */
+function notSignedIn() {
+  const p = problems();
+  return !p.length || (p.length === 1 && p[0].index === 0 && p[0].status === 401);
+}
+
 function initial(s) {
   const ch = (s || '?').replace(/^[^\p{L}\p{N}]+/u, '')[0] || '?';
   return ch.toUpperCase();
@@ -114,6 +130,11 @@ function renderAccounts() {
       el('span', { class: 'name' }, mb.label),
       el('span', { class: 'ext' }, '↗')));
   });
+  const bad = accounts.length ? problems().length : 0;
+  if (bad) {
+    nav.append(el('button', { class: 'chip warn', title: 'Some signed-in accounts could not be read', onclick: () => showSettings(true) },
+      el('span', { class: 'name' }, `⚠ ${bad} can't be read`)));
+  }
   nav.hidden = !nav.childElementCount;
 }
 
@@ -167,6 +188,12 @@ function renderStatus(entries) {
   status.hidden = true;
   if (!cache) {
     status.append(el('strong', {}, 'Checking your mail…'));
+  } else if (!cache.accounts.length && !notSignedIn()) {
+    const p = problems()[0];
+    status.append(
+      el('strong', {}, "Signed in, but Mail Peek can't read the mail"),
+      problemText(p),
+      el('div', {}, el('button', { class: 'btn primary', onclick: () => openMail(inboxUrl(p.index)) }, 'Open this account')));
   } else if (!cache.accounts.length) {
     status.append(
       el('strong', {}, 'Not signed in to Google'),
@@ -219,7 +246,7 @@ function renderSettings() {
   const gl = $('gmail-list');
   gl.replaceChildren();
   const accounts = cache?.accounts || [];
-  if (!accounts.length) gl.append(el('li', { class: 'empty' }, 'No signed-in Google accounts found.'));
+  if (!accounts.length && notSignedIn()) gl.append(el('li', { class: 'empty' }, 'No signed-in Google accounts found.'));
   for (const a of accounts) {
     const box = el('input', { type: 'checkbox', checked: !settings.hidden.includes(a.email) });
     box.addEventListener('change', async () => {
@@ -229,6 +256,14 @@ function renderSettings() {
     gl.append(el('li', {}, el('label', { class: 'grow radio' }, box,
       el('span', { class: 'dot', style: `width:10px;height:10px;border-radius:50%;background:${colorFor(a.index)}` }),
       a.email)));
+  }
+
+  if (!notSignedIn()) {
+    for (const p of problems()) {
+      gl.append(el('li', { class: 'problem' },
+        el('span', { class: 'grow' }, `⚠ Account #${p.index + 1}`, el('span', { class: 'muted small' }, `  ${problemText(p)}`)),
+        el('button', { class: 'link-btn', onclick: () => openMail(inboxUrl(p.index)) }, 'Open')));
+    }
   }
 
   const ml = $('mailbox-list');
